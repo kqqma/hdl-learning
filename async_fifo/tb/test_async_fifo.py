@@ -2,7 +2,7 @@ import os
 DEPTH = int(os.environ.get("DEPTH", 4))   # default matches the RTL default
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, FallingEdge, ClockCycles
+from cocotb.triggers import RisingEdge, FallingEdge, ClockCycles, Timer
 import random
 from collections import deque
 
@@ -43,27 +43,32 @@ async def pop(dut):
 
 
 @cocotb.test()
-async def test_async_fifo(dut):
-    
-    cocotb.start_soon(Clock(dut.wclk, 10, unit="ns").start())  # instantiate a 10 ns period clock on dut.wclk
-    cocotb.start_soon(Clock(dut.rclk, 17, unit="ns").start())  # instantiate a 17 ns period clock on dut.rclk
+@cocotb.parametrize(clocks=[(10, 17, 0), (20, 10, 0), (10, 10.1, 0), (10, 10, 3), (10, 10, 0)])
+async def test_async_fifo(dut, clocks):
+    wper, rper, offset = clocks
+    cocotb.start_soon(Clock(dut.wclk, wper, unit="ns").start())  # instantiate a {wper} ns period clock on dut.wclk
+    if offset > 0:
+        await Timer(offset, unit="ns")
+    cocotb.start_soon(Clock(dut.rclk, rper, unit="ns").start())  # instantiate a {rper} ns period clock on dut.rclk
     await reset(dut)
 
     #check the fifo is empty after reset
     assert dut.full.value  == 0,  f"full = {dut.full.value}, expected 0"
     assert dut.empty.value == 1, f"empty = {dut.empty.value}, expected 1"
 
-    await FallingEdge(dut.wclk)
     await push(dut, 1)
     await wait_not_empty(dut, 5)
     await pop(dut)
     assert dut.data_out.value == 1, f"data out = {dut.data_out.value}, expected 1"
 
 @cocotb.test()
-async def test_fill_drain(dut):
- 
-    cocotb.start_soon(Clock(dut.wclk, 10, unit="ns").start())  # instantiate a 10 ns period clock on dut.wclk
-    cocotb.start_soon(Clock(dut.rclk, 17, unit="ns").start())  # instantiate a 17 ns period clock on dut.rclk
+@cocotb.parametrize(clocks=[(10, 17, 0), (20, 10, 0), (10, 10.1, 0), (10, 10, 3), (10, 10, 0)])
+async def test_fill_drain(dut, clocks):
+    wper, rper, offset = clocks
+    cocotb.start_soon(Clock(dut.wclk, wper, unit="ns").start())  # write clock
+    if offset > 0:
+        await Timer(offset, unit="ns")
+    cocotb.start_soon(Clock(dut.rclk, rper, unit="ns").start())  # read clock
     await reset(dut)
 
 
