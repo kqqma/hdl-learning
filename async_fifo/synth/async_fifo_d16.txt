@@ -1,0 +1,28 @@
+
+4. Printing statistics.
+
+=== async_fifo ===
+
+   Number of wires:                237
+   Number of wire bits:            418
+   Number of public wires:          42
+   Number of public wire bits:     216
+   Number of ports:                  9
+   Number of port bits:             23
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                401
+     $_ANDNOT_                      28
+     $_DFFE_PP_                    136
+     $_DFF_PN0_                     43
+     $_DFF_PN1_                      1
+     $_MUX_                        120
+     $_NAND_                         5
+     $_NOR_                          1
+     $_NOT_                         14
+     $_ORNOT_                        5
+     $_OR_                          20
+     $_XNOR_                         7
+     $_XOR_                         21
+
