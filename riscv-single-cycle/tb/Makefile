@@ -5,7 +5,10 @@ TOPLEVEL_LANG ?= verilog
 BLOCK ?= alu
 VERILOG_SOURCES = $(PWD)/../rtl/$(BLOCK).sv
 TOPLEVEL = $(BLOCK)
-MODULE   = test_$(BLOCK)
+COCOTB_TEST_MODULES = test_$(BLOCK)
+
+# one build folder per block, so switching BLOCK always uses the right design
+SIM_BUILD = sim_build/$(BLOCK)
 
 # SystemVerilog mode for Icarus
 COMPILE_ARGS += -g2012
