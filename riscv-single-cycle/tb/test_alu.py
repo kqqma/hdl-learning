@@ -56,17 +56,17 @@ async def test(dut):
         assert dut.z.value == expected_z, f"z: got {int(dut.z.value)}, expected {expected_z} (a={a}, b={b}, op={op:04b})"
         assert dut.n.value == expected_n, f"n: got {int(dut.n.value)}, expected {expected_n} (a={a}, b={b}, op={op:04b})"
 
-    #edge values
-        edge_values = [0, 1, 0xFFFFFFFF, 0x7FFFFFFF, 0x80000000]
-        
-        for a in edge_values:
-            for b in edge_values:
-                for op in OPS:
-                    dut.a.value = a
-                    dut.b.value = b
-                    dut.op.value = op
-                    await Timer(1, unit="ns")
-                    expected_y, expected_z, expected_n = alu_model(a, b, op)
-                    assert dut.y.value == expected_y, f"y: got {int(dut.y.value)}, expected {expected_y} (a={a}, b={b}, op={op:04b})"
-                    assert dut.z.value == expected_z, f"z: got {int(dut.z.value)}, expected {expected_z} (a={a}, b={b}, op={op:04b})"
-                    assert dut.n.value == expected_n, f"n: got {int(dut.n.value)}, expected {expected_n} (a={a}, b={b}, op={op:04b})"
+#edge values
+    edge_values = [0, 1, 0xFFFFFFFF, 0x7FFFFFFF, 0x80000000]
+
+    for a in edge_values:
+        for b in edge_values:
+            for op in OPS:
+                dut.a.value = a
+                dut.b.value = b
+                dut.op.value = op
+                await Timer(1, unit="ns")
+                expected_y, expected_z, expected_n = alu_model(a, b, op)
+                assert dut.y.value == expected_y, f"y: got {int(dut.y.value)}, expected {expected_y} (a={a}, b={b}, op={op:04b})"
+                assert dut.z.value == expected_z, f"z: got {int(dut.z.value)}, expected {expected_z} (a={a}, b={b}, op={op:04b})"
+                assert dut.n.value == expected_n, f"n: got {int(dut.n.value)}, expected {expected_n} (a={a}, b={b}, op={op:04b})"
