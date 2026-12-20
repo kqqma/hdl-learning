@@ -7,7 +7,9 @@ module control (
   output logic branch,
   output logic jump, 
   output logic [1:0] resultsrc, 
-  output logic [3:0] alu
+  output logic [3:0] alu,
+  output logic [1:0] alusrc_a,
+  output logic jalr
 );
 logic [6:0] opcode;
 assign opcode = instr[6:0];
@@ -28,6 +30,8 @@ case (opcode)
     jump = 0;
     resultsrc = 2'b00;
     aluop = 2'b01;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
   
   7'b0010011: begin  // OP IMM
@@ -39,6 +43,8 @@ case (opcode)
     jump = 0;
     resultsrc = 2'b00;
     aluop = 2'b11;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
 
   7'b0000011: begin  // LOAD
@@ -50,6 +56,8 @@ case (opcode)
     jump = 0;
     resultsrc = 2'b01;
     aluop = 2'b00;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
 
   7'b0100011: begin  // STORE
@@ -61,6 +69,8 @@ case (opcode)
     jump = 0;
     resultsrc = 2'b01;
     aluop = 2'b00;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
 
    7'b1100011: begin  // BEQ
@@ -72,6 +82,8 @@ case (opcode)
     jump = 0;
     resultsrc = 'x;
     aluop = 2'b10;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
 
     7'b1101111: begin  // JAL
@@ -83,6 +95,47 @@ case (opcode)
     jump = 1;
     resultsrc = 2'b10;
     aluop = 'x;
+    alusrc_a = 'x;
+    jalr = 0;
+    end
+
+    7'b1100111: begin  // JALR
+    imm_src = 3'b001;   //I
+    regwrite = 1; //writes ra
+    alusrc = 1;
+    memwrite = 0;
+    branch = 0;
+    jump = 0;
+    resultsrc = 2'b10;
+    aluop = 2'b00;
+    alusrc_a = 2'b00;
+    jalr = 1;
+    end
+
+    7'b0110111: begin  // LUI
+    imm_src = 3'b100;   //U
+    regwrite = 1; //writes rd
+    alusrc = 1;
+    memwrite = 0;
+    branch = 0;
+    jump = 0;
+    resultsrc = 2'b00;
+    aluop = 2'b00;
+    alusrc_a = 2'b01;
+    jalr = 0;
+    end
+
+    7'b0010111: begin  // AUIPC
+    imm_src = 3'b100;   //U
+    regwrite = 1; //writes rd
+    alusrc = 1;
+    memwrite = 0;
+    branch = 0;
+    jump = 0;
+    resultsrc = 2'b00;
+    aluop = 00;
+    alusrc_a = 2'b10;
+    jalr = 0;
     end
 
     default: begin
@@ -94,6 +147,8 @@ case (opcode)
     branch = 0;
     jump = 0;
     aluop = 'x;
+    alusrc_a = 2'b00;
+    jalr = 0;
     end
 endcase
 
