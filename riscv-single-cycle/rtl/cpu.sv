@@ -1,0 +1,131 @@
+`default_nettype none
+module cpu (
+    input logic clk,
+    input logic reset
+);
+
+//wire declarations
+logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, ReadData;
+logic [3:0] ALUControl;
+logic [2:0] imm_src;
+logic [1:0] alusrc_a, resultsrc, PCSrc;
+logic z, n, c, v, regwrite, memwrite, alusrc, branch, jump, jalr, taken;
+
+//pc declarations
+logic [31:0] pc;
+logic [31:0] pc_next;
+logic [31:0] pc_plus4;
+logic [31:0] pc_target; // PC + imm
+
+assign pc_plus4 = pc + 4;
+assign pc_target = pc + imm_ext;
+always_comb begin
+case (PCSrc)
+    2'b00: pc_next = pc_plus4;
+    2'b01: pc_next = pc_target;
+    2'b10: pc_next = ALUResult & ~1;
+    default: pc_next = pc;
+
+endcase
+end
+
+
+always_ff @(posedge clk) begin
+    if (reset) begin
+        pc <= 0;
+    end else begin
+        pc <= pc_next;
+    end
+end
+
+
+//pcsrc assignments
+assign PCSrc[1] = jalr;
+assign PCSrc[0] = (branch & taken) | jump; 
+
+always_comb begin
+//alu a 
+case(alusrc_a)
+    2'b00: SrcA = rd1;
+    2'b01: SrcA = '0;
+    2'b10: SrcA = pc;
+    default: SrcA = '0;
+endcase
+
+//writeback 
+case(resultsrc) 
+    2'b00: Result = ALUResult;
+    2'b01: Result = ReadData;
+    2'b10: Result = pc_plus4;
+    default: Result = '0;
+endcase
+end
+//alu b 
+assign SrcB = (alusrc) ? imm_ext : rd2;
+
+regfile u_regfile (
+    .clk(clk), 
+    .we(regwrite), 
+    .rs1_addr (instr[19:15]),
+    .rs2_addr (instr[24:20]),
+    .rd_addr (instr[11:7]),
+    .wd (Result),
+    .rd1 (rd1),
+    .rd2 (rd2)
+);
+
+alu u_alu (
+    .a(SrcA), 
+    .b(SrcB), 
+    .op(ALUControl), 
+    .y(ALUResult), 
+    .z(z),
+    .n(n),
+    .c(c),
+    .v(v)
+    );
+
+imm_gen u_imm_gen (
+    .instr(instr), 
+    .imm_src(imm_src),
+    .imm(imm_ext)
+);
+
+control u_control (
+    .instr(instr),
+    .regwrite(regwrite),
+    .imm_src(imm_src),
+    .alusrc(alusrc),
+    .memwrite(memwrite),
+    .branch(branch),
+    .jump(jump),
+    .resultsrc(resultsrc),
+    .alusrc_a(alusrc_a),
+    .alu(ALUControl),
+    .jalr(jalr)
+);
+
+branch_unit u_branch_unit (
+    .funct3(instr[14:12]),
+    .z(z),
+    .n(n),
+    .c(c),
+    .v(v),
+    .taken(taken)
+);
+
+imem u_imem (
+    .addr(pc),
+    .instr(instr)
+);
+
+dmem u_dmem (
+    .clk(clk),
+    .we(memwrite),
+    .addr(ALUResult),
+    .wd(rd2),
+    .rd(ReadData)
+);
+
+endmodule
+`default_nettype wire
