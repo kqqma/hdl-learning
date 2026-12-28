@@ -8,20 +8,27 @@ module dmem (
 );
 
 //256 32bit memory words
-logic [31:0] mem [256];
+logic [31:0] mem [4096];
+//4096 address now
+logic [11:0] row;
+assign row = addr[13:2];
 
-assign rd = mem[addr[9:2]];
+//gives data memory starting content
+initial $readmemh("data.hex", mem);
+
+assign rd = mem[row];
+
 
 always_ff @(posedge clk) begin
     if (we) begin
       if (be[0]) 
-        mem[addr[9:2]][7:0] <= wd[7:0];
+        mem[row][7:0] <= wd[7:0];
       if (be[1]) 
-        mem[addr[9:2]][15:8] <= wd[15:8];
+        mem[row][15:8] <= wd[15:8];
       if (be[2]) 
-        mem[addr[9:2]][23:16] <= wd[23:16];
+        mem[row][23:16] <= wd[23:16];
       if (be[3]) 
-        mem[addr[9:2]][31:24] <= wd[31:24];
+        mem[row][31:24] <= wd[31:24];
     end
 end
 endmodule
