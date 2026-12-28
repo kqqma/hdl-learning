@@ -5,8 +5,8 @@ module cpu (
 );
 
 //wire declarations
-logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, ReadData;
-logic [3:0] ALUControl;
+logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdata, mem_word, load_data;
+logic [3:0] ALUControl, be;
 logic [2:0] imm_src;
 logic [1:0] alusrc_a, resultsrc, PCSrc;
 logic z, n, c, v, regwrite, memwrite, alusrc, branch, jump, jalr, taken;
@@ -52,10 +52,10 @@ case(alusrc_a)
     default: SrcA = '0;
 endcase
 
-//writeback 
+//writeback mux
 case(resultsrc) 
     2'b00: Result = ALUResult;
-    2'b01: Result = ReadData;
+    2'b01: Result = load_data;
     2'b10: Result = pc_plus4;
     default: Result = '0;
 endcase
@@ -122,9 +122,25 @@ imem u_imem (
 dmem u_dmem (
     .clk(clk),
     .we(memwrite),
+    .be(be), 
     .addr(ALUResult),
-    .wd(rd2),
-    .rd(ReadData)
+    .wd(store_wdata),
+    .rd(mem_word)
+);
+
+store_unit u_store_unit (
+    .rs2(rd2), 
+    .offset(ALUResult[1:0]),
+    .funct3(instr[14:12]),
+    .wdata(store_wdata),
+    .be(be)
+);
+
+load_unit u_load_unit (
+    .word(mem_word),
+    .offset(ALUResult[1:0]),
+    .funct3(instr[14:12]),
+    .data(load_data)
 );
 
 endmodule
