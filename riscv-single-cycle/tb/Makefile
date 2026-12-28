@@ -4,6 +4,9 @@ TOPLEVEL_LANG ?= verilog
 # which block to test (override with: make BLOCK=imm_gen)
 BLOCK ?= alu
 VERILOG_SOURCES = $(PWD)/../rtl/$(BLOCK).sv
+ifeq ($(BLOCK),cpu)
+VERILOG_SOURCES = $(wildcard $(PWD)/../rtl/*.sv)
+endif
 TOPLEVEL = $(BLOCK)
 COCOTB_TEST_MODULES = test_$(BLOCK)
 

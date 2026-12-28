@@ -2,3 +2,4 @@ riscv-tests/
 data.hex
 sim_build/
 results.xml
+program.hex
