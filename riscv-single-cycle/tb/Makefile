@@ -7,6 +7,9 @@ VERILOG_SOURCES = $(PWD)/../rtl/$(BLOCK).sv
 ifeq ($(BLOCK),cpu)
 VERILOG_SOURCES = $(wildcard $(PWD)/../rtl/*.sv)
 endif
+ifeq ($(BLOCK),soc)
+VERILOG_SOURCES = $(wildcard $(PWD)/../rtl/*.sv) $(PWD)/../../uart/rtl/uart_tx.sv $(PWD)/../../uart/rtl/baud_gen.sv
+endif
 TOPLEVEL = $(BLOCK)
 COCOTB_TEST_MODULES = test_$(BLOCK)
 
