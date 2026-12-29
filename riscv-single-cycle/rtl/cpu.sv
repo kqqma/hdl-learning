@@ -2,12 +2,13 @@
 module cpu (
     input logic clk,
     input logic reset,
+    input logic uart_busy, 
     output logic uart_we,
     output logic [7:0] uart_data
 );
 
 //wire declarations
-logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdata, mem_word, load_data;
+logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdata, mem_word, load_data, load_word;
 logic [3:0] ALUControl, be;
 logic [2:0] imm_src;
 logic [1:0] alusrc_a, resultsrc, PCSrc;
@@ -17,7 +18,7 @@ logic z, n, c, v, regwrite, memwrite, alusrc, branch, jump, jalr, taken, dmem_we
 assign dmem_we = (memwrite && !ALUResult[28]);
 assign uart_we = (memwrite && ALUResult[28]);
 assign uart_data = rd2[7:0];
-
+assign load_word = (ALUResult[28]) ? {31'b0, uart_busy} : mem_word;
 //pc declarations
 logic [31:0] pc;
 logic [31:0] pc_next;
@@ -144,7 +145,7 @@ store_unit u_store_unit (
 );
 
 load_unit u_load_unit (
-    .word(mem_word),
+    .word(load_word),
     .offset(ALUResult[1:0]),
     .funct3(instr[14:12]),
     .data(load_data)
