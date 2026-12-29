@@ -1,7 +1,9 @@
 `default_nettype none
 module cpu (
     input logic clk,
-    input logic reset
+    input logic reset,
+    output logic uart_we,
+    output logic [7:0] uart_data
 );
 
 //wire declarations
@@ -9,7 +11,12 @@ logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdat
 logic [3:0] ALUControl, be;
 logic [2:0] imm_src;
 logic [1:0] alusrc_a, resultsrc, PCSrc;
-logic z, n, c, v, regwrite, memwrite, alusrc, branch, jump, jalr, taken;
+logic z, n, c, v, regwrite, memwrite, alusrc, branch, jump, jalr, taken, dmem_we;
+
+//write enable and uart declarations 
+assign dmem_we = (memwrite && !ALUResult[28]);
+assign uart_we = (memwrite && ALUResult[28]);
+assign uart_data = rd2[7:0];
 
 //pc declarations
 logic [31:0] pc;
@@ -121,7 +128,7 @@ imem u_imem (
 
 dmem u_dmem (
     .clk(clk),
-    .we(memwrite),
+    .we(dmem_we),
     .be(be), 
     .addr(ALUResult),
     .wd(store_wdata),
