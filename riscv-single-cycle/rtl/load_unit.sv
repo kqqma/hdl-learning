@@ -1,9 +1,9 @@
 `default_nettype none
 
 module load_unit (
-    input  logic [31:0] word,
-    input  logic [1:0]  offset, // addr[1:0]
-    input  logic [2:0]  funct3,
+    input wire logic [31:0] word,
+    input wire logic [1:0]  offset, // addr[1:0]
+    input wire logic [2:0]  funct3,
     output logic [31:0] data // value for rd
 );
 

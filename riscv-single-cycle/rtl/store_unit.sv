@@ -1,9 +1,9 @@
 `default_nettype none
 
 module store_unit (
-    input  logic [31:0] rs2, // register value to store
-    input  logic [1:0]  offset, // addr[1:0]
-    input  logic [2:0]  funct3,
+    input wire logic [31:0] rs2, // register value to store
+    input wire logic [1:0]  offset, // addr[1:0]
+    input wire logic [2:0]  funct3,
     output logic [31:0] wdata, // data to write 
     output logic [3:0]  be // which byte of memory to write
 );

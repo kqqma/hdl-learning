@@ -1,14 +1,15 @@
 `default_nettype none
 module cpu (
-    input logic clk,
-    input logic reset,
-    input logic uart_busy, 
+    input wire logic clk,
+    input wire logic reset,
+    input wire logic uart_busy, 
     output logic uart_we,
     output logic [7:0] uart_data
 );
 
+(* dont_touch = "true" *) logic [31:0] instr;
 //wire declarations
-logic [31:0] instr, rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdata, mem_word, load_data, load_word;
+logic [31:0] rd1, rd2, Result, SrcA, SrcB, ALUResult, imm_ext, store_wdata, mem_word, load_data, load_word;
 logic [3:0] ALUControl, be;
 logic [2:0] imm_src;
 logic [1:0] alusrc_a, resultsrc, PCSrc;

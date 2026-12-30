@@ -3,8 +3,8 @@ module soc #(
     parameter int clk_freq = 50_000_000,
     parameter int baud = 115_200
 )(
-    input  logic clk,
-    input  logic reset,
+    input wire logic clk,
+    input wire logic reset,
     output logic tx
 );
 

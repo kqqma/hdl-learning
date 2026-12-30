@@ -20,4 +20,5 @@ send:                    # sends the byte in x6
     lw   x7, 0(x5)       # read the busy flag
     bne  x7, x0, send    # still busy? check again
     sb   x6, 0(x5)       # free: send it
-    jalr x0, 0(x1)             # go back to the caller
+    jalr x0, 0(x1)       # go back to the caller
+    
